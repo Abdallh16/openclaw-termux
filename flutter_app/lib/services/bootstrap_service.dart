@@ -180,7 +180,7 @@ class BootstrapService {
     );
     try {
       await NativeBridge.runInProot(
-        '$nodeRun $npmCli install -g openclaw $npmFlags',
+        '$nodeRun $npmCli install -g openclaw@2026.9.2 $npmFlags',
         timeout: 1800,
       );
     } catch (_) {
@@ -204,7 +204,7 @@ class BootstrapService {
       );
       _updateSetupNotification('Retrying OpenClaw install...', progress: 88);
       await NativeBridge.runInProot(
-        '$nodeRun $npmCli install -g openclaw $npmFlags',
+        '$nodeRun $npmCli install -g openclaw@2026.9.2 $npmFlags',
         timeout: 1800,
       );
     }
@@ -456,7 +456,7 @@ class BootstrapService {
       const npmFlags = '--omit=dev --no-audit --no-fund --loglevel=error';
       try {
         await NativeBridge.runInProot(
-          '$nodeRun $npmCli install -g openclaw $npmFlags',
+          '$nodeRun $npmCli install -g openclaw@2026.9.2 $npmFlags',
           timeout: 1800,
         );
       } catch (e) {
@@ -486,7 +486,7 @@ class BootstrapService {
         );
         _updateSetupNotification('Retrying OpenClaw install...', progress: 88);
         await NativeBridge.runInProot(
-          '$nodeRun $npmCli install -g openclaw $npmFlags',
+          '$nodeRun $npmCli install -g openclaw@2026.9.2 $npmFlags',
           timeout: 1800,
         );
       }

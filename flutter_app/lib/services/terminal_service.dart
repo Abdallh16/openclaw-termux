@@ -65,8 +65,11 @@ class TerminalService {
       'nativeLibDir': nativeLibDir,
       'storageGranted': storageGranted.toString(),
       // Host-side proot env - ONLY proot-specific vars.
-      // Do NOT set PROOT_NO_SECCOMP (proot-distro doesn't set it).
+      // PROOT_NO_SECCOMP=1: required on kernels < 4.8, where the seccomp
+      // stop arrives before the ptrace syscall-enter stop and the bundled
+      // proot aborts on IS_IN_SYSENTER() (see ProcessManager.prootEnv).
       // Do NOT set HOME/TERM/LANG here (those go in guest env via env -i).
+      'PROOT_NO_SECCOMP': '1',
       'PROOT_TMP_DIR': tmpDir,
       'PROOT_LOADER': '$nativeLibDir/libprootloader.so',
       'PROOT_LOADER_32': '$nativeLibDir/libprootloader32.so',
@@ -164,6 +167,7 @@ class TerminalService {
   /// Only proot-specific vars - no guest vars (those are in env -i).
   static Map<String, String> buildHostEnv(Map<String, String> config) {
     return {
+      'PROOT_NO_SECCOMP': '1',
       'PROOT_TMP_DIR': config['PROOT_TMP_DIR']!,
       'PROOT_LOADER': config['PROOT_LOADER']!,
       'PROOT_LOADER_32': config['PROOT_LOADER_32']!,

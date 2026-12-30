@@ -45,9 +45,15 @@ class ProcessManager(
         // LD_LIBRARY_PATH: proot itself needs libtalloc.so.2
         // This does NOT leak into the guest (env -i cleans it)
         "LD_LIBRARY_PATH" to "$libDir:$nativeLibDir",
-        // NOTE: Do NOT set PROOT_NO_SECCOMP. proot-distro does NOT set it.
-        // Seccomp BPF filter provides efficient syscall interception AND
-        // proper fork/clone child process tracking.
+        // PROOT_NO_SECCOMP=1 - disable proot's seccomp acceleration.
+        // The bundled proot (5.1.107.102) asserts IS_IN_SYSENTER() in
+        // handle_tracee_event() when a seccomp stop arrives before the
+        // ptrace syscall-enter stop. Kernels older than 4.8 deliver that
+        // ordering, so on a 3.18 device the whole setup dies with
+        // PROOT_ERROR before a single byte is downloaded.
+        // Without seccomp proot falls back to plain PTRACE_SYSCALL:
+        // slower, but it starts.
+        "PROOT_NO_SECCOMP" to "1",
         //
         // NOTE: Do NOT set PROOT_L2S_DIR. We extract with Java, not
         // `proot --link2symlink tar`, so no L2S metadata exists.
