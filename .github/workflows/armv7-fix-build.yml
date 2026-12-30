@@ -50,15 +50,20 @@ jobs:
         working-directory: flutter_app
         run: flutter pub get
 
+      - name: Restrict packaged ABIs to armeabi-v7a
+        run: |
+          rm -rf flutter_app/android/app/src/main/jniLibs/arm64-v8a \
+                 flutter_app/android/app/src/main/jniLibs/x86_64
+
       - name: Build armeabi-v7a release APK
         working-directory: flutter_app
-        run: flutter build apk --release --target-platform android-arm
+        run: flutter build apk --release --target-platform android-arm --split-per-abi
 
       - name: Collect and verify
         run: |
           set -e
           OUT="OpenClaw-fix-v2026.11.28-armeabi-v7a.apk"
-          cp flutter_app/build/app/outputs/flutter-apk/app-release.apk "$OUT"
+          cp flutter_app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "$OUT"
           ls -l "$OUT"
           sha256sum "$OUT"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
@@ -66,6 +71,9 @@ jobs:
           "$BT/aapt2" dump badging "$OUT" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" || true
           echo "--- packaged native lib ABI dirs ---"
           unzip -l "$OUT" | grep -o 'lib/[^/]*/' | sort -u
+          BAD=$(unzip -l "$OUT" | grep -o 'lib/[^/]*/' | sort -u | grep -v '^lib/armeabi-v7a/$' || true)
+          if [ -n "$BAD" ]; then echo "FAIL: unexpected ABI dirs: $BAD"; exit 1; fi
+          echo "ABI check: armeabi-v7a only"
           echo "--- signer ---"
           "$BT/apksigner" verify --print-certs "$OUT"
 
